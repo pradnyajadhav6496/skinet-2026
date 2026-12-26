@@ -31,6 +31,7 @@ namespace API.Controllers
                 {
                     ModelState.AddModelError(error.Code, error.Description);
                 }
+                return ValidationProblem();
             }
 
             return Ok();
@@ -44,14 +45,14 @@ namespace API.Controllers
             return NoContent();
         }
 
-        [HttpGet]
+        [HttpGet("user-info")]
         public async Task<ActionResult> GetUserInfo()
         {
             if (User.Identity?.IsAuthenticated == false)
             {
                 return NoContent();
             }
-            var user = await signInManager.UserManager.GetUserByEmail(User);
+            var user = await signInManager.UserManager.GetUserByEmailWithAddress(User);
 
             return Ok(new {
                 user.FirstName,
@@ -61,7 +62,7 @@ namespace API.Controllers
             });
         }
 
-        [HttpGet]
+        [HttpGet("auth-status")]
         public ActionResult GetAuthState()
         {
             return Ok(new {IsAuthenticated = User.Identity?.IsAuthenticated ?? false });
