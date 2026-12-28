@@ -20,6 +20,7 @@ builder.Services.AddDbContext<StoreContext>(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddCors();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 

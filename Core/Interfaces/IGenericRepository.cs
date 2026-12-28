@@ -10,7 +10,6 @@ public interface IGenericRepository<T> where T : BaseEntity
     void Add(T entity);
     void Remove(int id);
     void Update(T entity);
-    Task<bool> SaveAllAsync();
     bool Exists(int id);
     Task<T?> GetEntityWithSpec(ISpecification<T> spec);
     Task<IReadOnlyList<T>> ListAsync(ISpecification<T> spec);

@@ -7,8 +7,7 @@ using Stripe;
 namespace Infrastructure.Services;
 
 public class PaymentService(IConfiguration config, ICartService cartService,
-                    IGenericRepository<Core.Entities.Product> productRepo, 
-                    IGenericRepository<DeliveryMethod> dmRepo) : IPaymentService
+                    IUnitOfWork unit) : IPaymentService
 {
     public async Task<ShoppingCart?> CreateOrUpdatepaymentIntent(string cartId)
     {
@@ -22,7 +21,7 @@ public class PaymentService(IConfiguration config, ICartService cartService,
 
         if (cart.DeliveryMethodId.HasValue)
         {
-            var deliveryMethod = await dmRepo.GetByIdAsync((int)cart.DeliveryMethodId);
+            var deliveryMethod = await unit.Repository<DeliveryMethod>().GetByIdAsync((int)cart.DeliveryMethodId);
 
             if (deliveryMethod == null) return null;
 
@@ -30,7 +29,7 @@ public class PaymentService(IConfiguration config, ICartService cartService,
         }
         foreach (var item in cart.Items)
         {
-            var productItem = await productRepo.GetByIdAsync(item.ProductId)
+            var productItem = await unit.Repository<Core.Entities.Product>().GetByIdAsync(item.ProductId)
                 ?? throw new Exception("Unable to validate cart items");
 
             if (item.Price != productItem.Price)

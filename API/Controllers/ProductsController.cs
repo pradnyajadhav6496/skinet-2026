@@ -9,19 +9,19 @@ using API.RequestHelpers;
 namespace API.Controllers
 {
 
-    public class ProductsController(IGenericRepository<Product> repository) : BaseApiController
+    public class ProductsController(IUnitOfWork unit) : BaseApiController
     {       
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Product>>> GetProducts([FromQuery]ProductSpecParams specParams)
         {
             var spec = new ProductSpecification(specParams);
-            return await CreatePagedResult(repository, spec, specParams.PageIndex, specParams.PageSize);
+            return await CreatePagedResult(unit.Repository<Product>(), spec, specParams.PageIndex, specParams.PageSize);
         }
 
         [HttpGet("{id}")]
         public async Task<ActionResult<Product>> GetProduct(int id)
         {
-            var product = await repository.GetByIdAsync(id);
+            var product = await unit.Repository<Product>().GetByIdAsync(id);
 
             if (product == null)
             {
@@ -34,8 +34,8 @@ namespace API.Controllers
         [HttpPost]
         public async Task<ActionResult<Product>> CreateProduct(Product product)
         {
-            repository.Add(product);
-            if(!await repository.SaveAllAsync())
+            unit.Repository<Product>().Add(product);
+            if(!await unit.Complete())
             {
                 return BadRequest("Could not create product.");
             }
@@ -50,8 +50,8 @@ namespace API.Controllers
                 return BadRequest("Can not update product. Product ID mismatch or product does not exist.");
             }
 
-            repository.Update(product);
-            if(!await repository.SaveAllAsync())
+            unit.Repository<Product>().Update(product);
+            if(! await unit.Complete())
             {
                 return BadRequest("Could not update product.");
             }
@@ -61,8 +61,8 @@ namespace API.Controllers
         [HttpDelete("{id:int}")]
         public async Task<ActionResult> DeleteProduct(int id)
         {
-            repository.Remove(id);
-            if(!await repository.SaveAllAsync())
+            unit.Repository<Product>().Remove(id);
+            if(!await unit.Complete())
             {
                 return BadRequest("Could not delete product.");
             }
@@ -71,14 +71,14 @@ namespace API.Controllers
 
         private bool ProductExists(int id)
         {
-            return repository.Exists(id);
+            return unit.Repository<Product>().Exists(id);
         }
 
         [HttpGet("brands")]
         public async Task<ActionResult<IReadOnlyList<string>>> GetBrands()
         {
             var spec = new BrandListSpecification();
-            var brands = await repository.ListAsync(spec);
+            var brands = await unit.Repository<Product>().ListAsync(spec);
             return Ok(brands);
         }
 
@@ -86,7 +86,7 @@ namespace API.Controllers
         public async Task<ActionResult<IReadOnlyList<string>>> GetTypes()
         {
             var spec = new TypeListSpecification();
-            var types = await repository.ListAsync(spec);
+            var types = await unit.Repository<Product>().ListAsync(spec);
             return Ok(types);
         }
     }
