@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Core.Interfaces;
 using Core.Specifications;
 using API.RequestHelpers;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API.Controllers
 {
@@ -31,6 +32,7 @@ namespace API.Controllers
             return product;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult<Product>> CreateProduct(Product product)
         {
@@ -41,7 +43,8 @@ namespace API.Controllers
             }
             return CreatedAtAction("GetProduct", new { id = product.Id }, product);
         }
-
+    
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id:int}")]
         public async Task<ActionResult> UpdateProduct(int id, [FromBody]Product product)
         {
@@ -58,6 +61,7 @@ namespace API.Controllers
             return NoContent();                        
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id:int}")]
         public async Task<ActionResult> DeleteProduct(int id)
         {

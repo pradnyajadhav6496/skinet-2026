@@ -18,5 +18,15 @@ namespace API.Controllers
             var pagination = new Pagination<T>(pageIndex, pageSize, count, data);
             return Ok(pagination);
         } 
+
+        protected async Task<ActionResult> CreatePagedResult<T, TDto>(IGenericRepository<T> repo, ISpecification<T> spec,
+            int pageIndex, int pageSize, Func<T, TDto> toDto) where T : BaseEntity, IDtoConvertible where TDto : class
+        {
+            var data = await repo.ListAsync(spec);
+            var count = await repo.CountAsync(spec);
+            var dtoItems = data.Select(toDto).ToList();
+            var pagination = new Pagination<TDto>(pageIndex, pageSize, count, dtoItems);
+            return Ok(pagination);
+        }
     }
 }
